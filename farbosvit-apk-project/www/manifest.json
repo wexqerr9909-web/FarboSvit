@@ -1,0 +1,18 @@
+{
+  "name": "ФарбоСвіт — Дитяча 3D Розмальовка",
+  "short_name": "ФарбоСвіт",
+  "description": "Яскрава 3D-розмальовка для дітей з розумною заливкою, блискітками, наклейками та перетворенням фото на розмальовки.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eaf7ff",
+  "theme_color": "#4cc3ff",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4cc3ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>ФарбоСвіт — 3D Розмальовка для дітей</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Decorative sunny sky clouds -->
+  <div class="sky-deco" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="brand">
+        <img src="icon-512.png" alt="ФарбоСвіт" class="brand-icon" />
+        <div class="brand-text">
+          <span class="brand-title">ФарбоСвіт</span>
+          <span class="brand-sub" id="currentTitle">Пухнастик з колою</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-3d btn-sky" id="btnGallery" title="Обрати картинку">
+          <span class="btn-ico">🖼️</span>
+          <span class="btn-lbl">Картинки</span>
+        </button>
+
+        <button class="btn-3d btn-violet" id="btnAiModal" title="Своє фото або ШІ-розмальовка">
+          <span class="btn-ico">✨</span>
+          <span class="btn-lbl">Своє фото / ШІ</span>
+        </button>
+
+        <div class="action-group">
+          <button class="btn-3d btn-cream icon-only" id="btnUndo" title="Скасувати (Ctrl+Z)" disabled>↩️</button>
+          <button class="btn-3d btn-cream icon-only" id="btnRedo" title="Повторити (Ctrl+Y)" disabled>↪️</button>
+          <button class="btn-3d btn-cream icon-only" id="btnSound" title="Звуки">🔊</button>
+          <button class="btn-3d btn-coral icon-only" id="btnClear" title="Очистити малюнок">🗑️</button>
+        </div>
+
+        <button class="btn-3d btn-mint" id="btnSave" title="Зберегти малюнок">
+          <span class="btn-ico">💾</span>
+          <span class="btn-lbl">Зберегти</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT PANEL: TOOLS (Desktop & Landscape Tablet) -->
+      <aside class="panel tools-panel" id="toolsPanel">
+        <div class="panel-header">
+          <span>Інструменти</span>
+        </div>
+
+        <div class="tools-grid" id="toolsGrid">
+          <button class="tool-btn active" data-tool="fill" title="Розумна заливка">
+            <span class="t-ico">🪣</span>
+            <span class="t-name">Заливка</span>
+          </button>
+          <button class="tool-btn" data-tool="brush" title="М'який пензлик">
+            <span class="t-ico">🖌️</span>
+            <span class="t-name">Пензлик</span>
+          </button>
+          <button class="tool-btn" data-tool="marker" title="Фломастер">
+            <span class="t-ico">🖍️</span>
+            <span class="t-name">Фломастер</span>
+          </button>
+          <button class="tool-btn" data-tool="crayon" title="Олівець">
+            <span class="t-ico">✏️</span>
+            <span class="t-name">Олівець</span>
+          </button>
+          <button class="tool-btn" data-tool="rainbow" title="Веселкові блискітки">
+            <span class="t-ico">🌈</span>
+            <span class="t-name">Блискітки</span>
+          </button>
+          <button class="tool-btn" data-tool="sticker" title="Веселі наклейки">
+            <span class="t-ico">⭐</span>
+            <span class="t-name">Наклейки</span>
+          </button>
+          <button class="tool-btn" data-tool="eyedropper" title="Піпетка (взяти колір)">
+            <span class="t-ico">💧</span>
+            <span class="t-name">Піпетка</span>
+          </button>
+          <button class="tool-btn" data-tool="eraser" title="Гумка (стирає фарбу, контур цілий)">
+            <span class="t-ico">🧽</span>
+            <span class="t-name">Гумка</span>
+          </button>
+          <button class="tool-btn" data-tool="pan" title="Рука (переміщувати аркуш)">
+            <span class="t-ico">✋</span>
+            <span class="t-name">Рука</span>
+          </button>
+        </div>
+
+        <!-- Sticker tray (visible when sticker tool selected) -->
+        <div class="sticker-tray hidden" id="stickerTray">
+          <div class="sub-label">Обери наклейку:</div>
+          <div class="sticker-grid" id="stickerGrid"></div>
+        </div>
+
+        <!-- Contour Protection Toggle -->
+        <div class="toggle-card">
+          <label class="switch-row">
+            <span class="switch-text">🛡️ Захист контурів</span>
+            <input type="checkbox" id="chkContourLock" checked />
+            <span class="switch-pill"></span>
+          </label>
+          <p class="hint-small">Чорні лінії завжди залишаються зверху й не зафарбовуються</p>
+        </div>
+      </aside>
+
+      <!-- CENTER CANVAS VIEWPORT -->
+      <section class="stage-wrap" id="stageWrap">
+        <div class="canvas-viewport" id="canvasViewport">
+          <div class="canvas-stack" id="canvasStack">
+            <canvas id="colorCanvas"></canvas>
+            <canvas id="lineCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Floating Zoom Controls -->
+        <div class="zoom-bar">
+          <button class="zoom-btn" id="btnZoomOut" title="Зменшити">−</button>
+          <button class="zoom-pct" id="btnZoomReset" title="Повернути 100%">100%</button>
+          <button class="zoom-btn" id="btnZoomIn" title="Збільшити">+</button>
+          <button class="zoom-btn" id="btnZoomFit" title="Підігнати під екран">⤢</button>
+        </div>
+
+        <!-- Quick Hint Toast -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- RIGHT PANEL: COLORS & SIZE -->
+      <aside class="panel colors-panel" id="colorsPanel">
+        <div class="panel-header">
+          <span>Кольори</span>
+          <label class="custom-color-btn" title="Обрати будь-який свій колір">
+            <input type="color" id="customColorInput" value="#ff526a" />
+            <span class="custom-wheel">🎨</span>
+          </label>
+        </div>
+
+        <!-- Current color & Size -->
+        <div class="brush-control-card">
+          <div class="size-row">
+            <div class="size-preview-wrap">
+              <div class="size-preview-dot" id="sizePreviewDot"></div>
+            </div>
+            <div class="slider-col">
+              <div class="slider-labels">
+                <span>Розмір</span>
+                <strong id="sizeValueLabel">18 px</strong>
+              </div>
+              <input type="range" id="brushSizeSlider" min="3" max="80" value="18" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent colors -->
+        <div class="recent-wrap" id="recentWrap">
+          <div class="sub-label">Нещодавні</div>
+          <div class="recent-colors" id="recentColors"></div>
+        </div>
+
+        <!-- Palette grid -->
+        <div class="palette-scroll">
+          <div class="palette-grid" id="paletteGrid"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MOBILE / TABLET PORTRAIT BOTTOM DOCK -->
+    <nav class="mobile-dock" id="mobileDock">
+      <div class="mobile-dock-tabs">
+        <button class="dock-tab active" data-tab="colors">🎨 Кольори</button>
+        <button class="dock-tab" data-tab="tools">🖌️ Інструменти</button>
+        <button class="dock-tab" data-tab="size">⚪ Розмір</button>
+      </div>
+      <div class="mobile-dock-body">
+        <!-- Colors strip -->
+        <div class="dock-pane active" id="pane-colors">
+          <div class="mobile-color-strip" id="mobileColorStrip"></div>
+        </div>
+        <!-- Tools strip -->
+        <div class="dock-pane" id="pane-tools">
+          <div class="mobile-tool-strip" id="mobileToolStrip"></div>
+          <div class="mobile-sticker-strip hidden" id="mobileStickerStrip"></div>
+        </div>
+        <!-- Size & lock strip -->
+        <div class="dock-pane" id="pane-size">
+          <div class="mobile-size-row">
+            <div class="size-preview-wrap small">
+              <div class="size-preview-dot" id="mobileSizeDot"></div>
+            </div>
+            <input type="range" id="mobileBrushSize" min="3" max="80" value="18" />
+            <span class="mobile-size-val" id="mobileSizeVal">18</span>
+            <label class="mobile-lock-pill" title="Захист контурів">
+              <input type="checkbox" id="mobileContourLock" checked />
+              <span>🛡️ Контур</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: GALLERY -->
+  <div class="modal-backdrop hidden" id="galleryModal">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h2>🖼️ Обери розмальовку</h2>
+        <button class="modal-close" data-close="galleryModal">✕</button>
+      </div>
+
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-pill active" data-cat="all">Усі</button>
+        <button class="cat-pill" data-cat="heroes">🎮 Герої</button>
+        <button class="cat-pill" data-cat="cute">🐾 Милі та друзі</button>
+        <button class="cat-pill" data-cat="custom">✨ Мої фото / ШІ</button>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+
+      <div class="modal-foot">
+        <button class="btn-3d btn-violet" id="btnOpenAiFromGallery">✨ Додати своє фото або ШІ-малюнок</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHOTO TO COLORING / AI -->
+  <div class="modal-backdrop hidden" id="aiModal">
+    <div class="modal-card modal-medium">
+      <div class="modal-head">
+        <h2>✨ Своє фото → Розмальовка</h2>
+        <button class="modal-close" data-close="aiModal">✕</button>
+      </div>
+
+      <div class="ai-mode-tabs">
+        <button class="mode-pill active" data-aimode="photo">📷 З мого фото (без інтернету)</button>
+        <button class="mode-pill" data-aimode="gemini">🤖 Gemini ШІ (за описом)</button>
+      </div>
+
+      <!-- TAB 1: Offline Instant Photo-to-Coloring -->
+      <div class="ai-pane active" id="aiPanePhoto">
+        <label class="upload-dropzone" id="photoDropzone">
+          <input type="file" id="photoFileInput" accept="image/*" hidden />
+          <div class="dz-ico">📸</div>
+          <div class="dz-title">Натисни, щоб обрати фото з галереї або камери</div>
+          <div class="dz-sub">Смарт-конвертер миттєво перетворить фото на чорно-білу розмальовку!</div>
+        </label>
+
+        <div class="photo-converter-box hidden" id="photoConverterBox">
+          <div class="preview-compare">
+            <div class="preview-col">
+              <span class="preview-badge">Оригінал</span>
+              <canvas id="origPreviewCanvas"></canvas>
+            </div>
+            <div class="preview-col">
+              <span class="preview-badge badge-mint">Розмальовка</span>
+              <canvas id="sketchPreviewCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="converter-controls">
+            <div class="ctrl-item">
+              <label>Стиль контурів</label>
+              <div class="seg-btns" id="sketchStyleBtns">
+                <button class="seg-btn active" data-style="comic">Чіткий комікс</button>
+                <button class="seg-btn" data-style="pencil">М'який олівець</button>
+              </div>
+            </div>
+            <div class="ctrl-item">
+              <label>Детальність: <strong id="detailVal">55</strong></label>
+              <input type="range" id="sketchDetail" min="15" max="90" value="55" />
+            </div>
+            <div class="ctrl-item">
+              <label>Товщина ліній: <strong id="thickVal">2</strong></label>
+              <input type="range" id="sketchThick" min="1" max="3" step="1" value="2" />
+            </div>
+          </div>
+
+          <div class="converter-actions">
+            <button class="btn-3d btn-cream" id="btnPickAnotherPhoto">Інше фото</button>
+            <button class="btn-3d btn-mint" id="btnUseSketch">🎨 Розмальовувати це!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Optional Gemini AI Generator -->
+      <div class="ai-pane" id="aiPaneGemini">
+        <div class="ai-info-box">
+          Напиши будь-яку ідею (наприклад: <em>«Котик-астронавт на ракеті»</em> або <em>«Динозавр на скейті»</em>), і Gemini створить унікальну розмальовку. Для роботи потрібен безкоштовний ключ з <strong>aistudio.google.com</strong> (зберігається тільки у твоєму браузері).
+        </div>
+
+        <div class="form-field">
+          <label for="geminiPrompt">Що намалювати?</label>
+          <input type="text" id="geminiPrompt" placeholder="Наприклад: Веселий єдиноріг з морозивом..." />
+        </div>
+
+        <div class="quick-prompts">
+          <button class="chip-prompt" data-p="Милий котик у космічному скафандрі">🐱 Котик-космонавт</button>
+          <button class="chip-prompt" data-p="Крута спортивна машина для розмальовки">🏎️ Спорткар</button>
+          <button class="chip-prompt" data-p="Веселий динозавр катається на скейті">🦖 Динозавр на скейті</button>
+          <button class="chip-prompt" data-p="Казковий замок з драконом">🏰 Замок і дракон</button>
+        </div>
+
+        <div class="form-field">
+          <label for="geminiApiKey">Gemini API ключ (зберігається локально)</label>
+          <input type="password" id="geminiApiKey" placeholder="AIza..." />
+        </div>
+
+        <div class="ai-status hidden" id="aiStatus"></div>
+
+        <button class="btn-3d btn-violet full-width" id="btnGenerateAi">✨ Створити розмальовку з ШІ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Layer -->
+  <canvas id="confettiCanvas" class="confetti-layer" aria-hidden="true"></canvas>
+
+  <script src="js/gallery-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
