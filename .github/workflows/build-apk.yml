@@ -1,0 +1,65 @@
+name: Збірка Android APK (ФарбоСвіт)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Завантаження коду проєкту
+        uses: actions/checkout@v4
+
+      - name: Налаштування Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Налаштування Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Встановлення залежностей Capacitor
+        working-directory: farbosvit-apk-project
+        run: npm install
+
+      - name: Створення Android-проєкту
+        working-directory: farbosvit-apk-project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Генерація 3D-іконки та екрану завантаження
+        working-directory: farbosvit-apk-project
+        run: npx @capacitor/assets generate --android
+
+      - name: Налаштування адаптації під телефони та планшети
+        working-directory: farbosvit-apk-project
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/android:launchMode="singleTask"/android:launchMode="singleTask" android:screenOrientation="unspecified"/g' "$MANIFEST"
+
+      - name: Компіляція готового .APK
+        working-directory: farbosvit-apk-project/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Підготовка файлу FarboSvit.apk
+        working-directory: farbosvit-apk-project
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk FarboSvit.apk
+
+      - name: Збереження готового FarboSvit.apk для скачування
+        uses: actions/upload-artifact@v4
+        with:
+          name: FarboSvit-APK
+          path: farbosvit-apk-project/FarboSvit.apk
+          retention-days: 90
